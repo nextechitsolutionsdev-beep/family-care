@@ -54,7 +54,10 @@ export default function Payroll(){
     {key:'entry_date',label:'التاريخ',type:'date',required:true},
     ...(entry.kind==='advance'||entry.kind==='payout'?[{key:'method',label:'اتدفع إزاي',type:'select' as const,required:true,options:()=>paymentMethodOptions()}]:[]),
     {key:'note',label:entry.kind==='deduction'?'سبب الخصم':'ملاحظات (اختياري)',required:entry.kind==='deduction'} as Field]}
-   submit={async values=>{await write('clinic_payroll',{action:'add',employee_id:entry.employee.id,month,kind:entry.kind,amount_minor:values.amount_minor,entry_date:values.entry_date,
+   submit={async values=>{
+    // Paying more than the month's remainder pushes the employee below zero; record a bonus first if that is intended.
+    if(entry.kind==='payout'){const due=monthTotals(monthSalary(entry.employee,month),entriesOf(entry.employee,month)).due;if(BigInt(String(values.amount_minor))>due)throw new Error(due>0n?`المتبقي للموظف الشهر ده ${money(due)} بس. لو هتديله زيادة سجّلها مكافأة الأول.`:'مفيش متبقي للموظف الشهر ده.');}
+    await write('clinic_payroll',{action:'add',employee_id:entry.employee.id,month,kind:entry.kind,amount_minor:values.amount_minor,entry_date:values.entry_date,
     method:entry.kind==='advance'||entry.kind==='payout'?values.method:null,note:values.note,idempotency_key:entry.key});await after();setEntry(null);}}>
    <p className="notice wide">بيتحسب على شهر {monthTitle(month)}.{entry.kind==='advance'||entry.kind==='payout'?' هيتسجل مصروف «أجور وعمالة» بنفس المبلغ والطريقة.':''}</p></Form></Dialog>}
   {report&&<EmployeeReport row={report} month={month} monthSalary={monthSalary} close={()=>setReport(null)} changed={after}/>}
