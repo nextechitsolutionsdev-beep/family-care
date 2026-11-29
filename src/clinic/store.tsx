@@ -109,6 +109,19 @@ export function ClinicProvider({profile,children}:{profile:Profile;children:Reac
    setData(hideArchivedDemo({...next}));setLoading(false);
  },(a,b)=>a==='operational'&&b==='operational'?'operational':'all'),[profile.id,profile.role]);
  useEffect(()=>{let active=true;refresh().catch(()=>{if(active)setLoading(false);});return()=>{active=false;};},[refresh]);
+ // Several desks work at once: re-read the daily tables when the window comes back into view and every minute while
+ // it is visible, so bookings and payments made at another desk show up without pressing «تحديث».
+ useEffect(()=>{
+  let last=Date.now();
+  const sync=(minGap:number)=>{
+   if(document.visibilityState!=='visible'||Date.now()-last<minGap)return;
+   last=Date.now();void refresh('operational').catch(()=>undefined);
+  };
+  const onReturn=()=>sync(10_000);
+  const timer=setInterval(()=>sync(55_000),60_000);
+  document.addEventListener('visibilitychange',onReturn);window.addEventListener('focus',onReturn);
+  return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',onReturn);window.removeEventListener('focus',onReturn);};
+ },[refresh]);
  const lookup=useMemo(()=>{
   const tables=new Map<string,Map<unknown,Row>>();
   for(const [table,rows] of Object.entries(data)){

@@ -20,7 +20,7 @@ export function CancelBookingDialog({visitId,close}:{visitId:unknown;close:()=>v
    const {data,error}=await db.rpc('clinic_booking_cancel',{payload:{visit_id:visitId,refund_mode:values.refund_mode,reason:values.reason,
     ...(values.refund_mode==='partial'?{amount_minor:values.amount_minor}:{})}});
    if(error)throw error;await refresh('all');setDone(data as Row);}}>
-  {values=><p className="notice wide">{held.total===0n?'الحجز هيتلغي والزيارة تتقفل.':values.refund_mode==='full'?`هيترد ${money(held.total)} بنفس طريقة الدفع، وده هيظهر في تحصيل وتقفيل النهارده.`:values.refund_mode==='none'?`المدفوع (${money(held.total)}) هيفضل إيراد للعيادة ومش هيرجع للعميل.`:'المبلغ اللي هيترد هيتسجل بنفس طريقة الدفع في تحصيل النهارده، والباقي يفضل إيراد للعيادة.'} الزيارة هتتلغي ومش هيتحسب عليها نسبة للدكتور.</p>}
+  {values=><p className="notice wide">{held.total===0n?'مفيش فلوس مدفوعة على الحجز ده.':values.refund_mode==='full'?`هيترد ${money(held.total)} بنفس طريقة الدفع، وده هيظهر في تحصيل وتقفيل النهارده.`:values.refund_mode==='none'?`المدفوع (${money(held.total)}) هيفضل إيراد للعيادة ومش هيرجع للعميل.`:'المبلغ اللي هيترد هيتسجل بنفس طريقة الدفع في تحصيل النهارده، والباقي يفضل إيراد للعيادة.'} الزيارة هتتلغي ومش هيتحسب عليها نسبة للدكتور.</p>}
  </Form></Dialog>;
 }
 

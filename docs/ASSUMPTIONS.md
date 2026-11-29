@@ -186,3 +186,4 @@ Owner decisions (21/11/2026):
 - Staging uses the mock message provider so trials never send real WhatsApp; production keeps OpenWA as in the old project.
 - Every migration is checked out LF (`.gitattributes`): in-place function patches and checksums compare exact text. Staging received 19 migrations as CRLF before this rule (44 functions keep CR characters; behaviour identical). Production was applied fully LF.
 - The CLI signs in to the new account through `supabase login`; database passwords live only in `.env.staging` / `.env.production`.
+- Desks see each other's work without a live connection: each open screen re-reads the daily tables (bookings, visits, payments, follow-ups, expenses) when the window comes back into view and every 60 seconds while visible. Catalog tables (prices, services, doctors) still refresh on a full reload or «تحديث». 60 seconds keeps the load small as the data grows; Supabase Realtime would need a migration and is not used.
